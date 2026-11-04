@@ -48,7 +48,7 @@ export function RoomCard({ room, onPay, onBook, whatsapp, phone }: { room: Room;
             disabled={soldOut}
             className="inline-flex items-center justify-center gap-2 rounded-full bg-[#4b0718] px-5 py-3.5 font-bold text-white shadow-lg shadow-[#4b0718]/20 transition hover:bg-[#7d1128] disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <Lock className="h-4 w-4 text-[#f5d891]" /> {soldOut ? 'Sold out' : 'Book & Pay'}
+            {payOn && <Lock className="h-4 w-4 text-[#f5d891]" />} {soldOut ? 'Sold out' : payOn ? 'Book & Pay' : 'Book Now'}
           </button>
           <a
             href={wa}
