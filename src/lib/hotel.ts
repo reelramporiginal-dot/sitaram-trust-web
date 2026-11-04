@@ -10,8 +10,13 @@ import policy from '../../data/hotelPolicy.json'
 //   open  https://<site>/?testpay=1   -> real Book & Pay in this browser
 //   open  https://<site>/?testpay=0   -> back to the old form
 const TEST_KEY = 'sst-testpay'
-export const isPublicPayments = () => import.meta.env.VITE_ONLINE_PAYMENTS === 'true'
+// MASTER SWITCH: Cashfree gateway abhi active nahi hai, isliye false.
+// false = har room card ka button (Book Now) booking inquiry form kholta hai, admin ko enquiry jaati hai.
+// Gateway active hone par isse true karo (aur VITE_ONLINE_PAYMENTS=true / ?testpay=1 phir se kaam karenge).
+const PAYMENTS_GATEWAY_LIVE = false
+export const isPublicPayments = () => PAYMENTS_GATEWAY_LIVE && import.meta.env.VITE_ONLINE_PAYMENTS === 'true'
 export function onlinePaymentsEnabled(): boolean {
+  if (!PAYMENTS_GATEWAY_LIVE) return false
   if (isPublicPayments()) return true
   try {
     const v = new URLSearchParams(window.location.search).get('testpay')
