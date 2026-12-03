@@ -290,8 +290,14 @@ export function invoicePage(p) {
 }
 
 export function adminAlertEmail(p) {
-  const html = `<p>💰 <b>Payment received ${esc(inr(p.amount_paise))}</b></p><p>${esc(p.guest_name)} · ${esc(p.guest_phone || '')} · ${esc(p.guest_email || '')}<br>Booking: ${esc(p.booking_id || '-')} · Room: ${esc(p.room || '-')}<br>Invoice: ${esc(p.invoice_no)} · Method: ${esc(methodLabel(p.payment_method))}<br>Payment ID: ${esc(p.razorpay_payment_id || p.payment_reference || '-')}</p><p><a href="${esc(invoiceUrl(p))}">Open invoice</a></p>`;
-  return { html, text: `Payment received ${inr(p.amount_paise)} from ${p.guest_name} (${p.invoice_no})`, subject: `💰 Payment ${inr(p.amount_paise)} - ${p.guest_name} (${p.invoice_no})` };
+  // Click-to-call: guest ka 10-digit number -> tel:+91XXXXXXXXXX (mail app se seedha dial)
+  const digits = String(p.guest_phone || '').replace(/\D/g, '').slice(-10);
+  const telHref = digits.length === 10 ? `tel:+91${digits}` : '';
+  const callBtn = telHref
+    ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:14px 0;"><tr><td style="background:#1a7f37;border-radius:8px;"><a href="${telHref}" style="display:inline-block;padding:12px 22px;font-family:${SANS};font-size:15px;font-weight:bold;color:#ffffff;text-decoration:none;">📞 Call ${esc(p.guest_name || 'Guest')} (${esc(digits)})</a></td></tr></table>`
+    : '';
+  const html = `<p>💰 <b>Payment received ${esc(inr(p.amount_paise))}</b></p><p>${esc(p.guest_name)} · ${telHref ? `<a href="${telHref}">${esc(p.guest_phone)}</a>` : esc(p.guest_phone || '')} · ${esc(p.guest_email || '')}<br>Booking: ${esc(p.booking_id || '-')} · Room: ${esc(p.room || '-')}<br>Invoice: ${esc(p.invoice_no)} · Method: ${esc(methodLabel(p.payment_method))}<br>Payment ID: ${esc(p.razorpay_payment_id || p.payment_reference || '-')}</p>${callBtn}<p><a href="${esc(invoiceUrl(p))}">Open invoice</a></p>`;
+  return { html, text: `Payment received ${inr(p.amount_paise)} from ${p.guest_name} (${p.invoice_no})${digits ? `\nCall: +91${digits}` : ''}`, subject: `💰 Payment ${inr(p.amount_paise)} - ${p.guest_name} (${p.invoice_no})` };
 }
 
 // ---------- Mark paid + invoice (idempotent) ----------
