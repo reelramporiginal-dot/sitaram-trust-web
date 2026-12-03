@@ -35,6 +35,18 @@ const NOTIFICATION_CONFIG = {
 }
 
 async function sendEmailNotification(booking: Booking, settings: Settings) {
+  // 1) Pehle apna server (HTML mail + Call / WhatsApp button). 2) Fail ho to purana Web3Forms (plain text).
+  try {
+    const r = await fetch('/api/inquiry', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: booking.id, name: booking.name, phone: booking.phone, room: booking.room, checkIn: booking.checkIn, guests: booking.guests, status: booking.status }),
+    })
+    const j = await r.json().catch(() => ({}))
+    if (r.ok && j.success === true) return true
+  } catch {
+    /* fallback neeche */
+  }
   try {
     const currentTime = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })
 
