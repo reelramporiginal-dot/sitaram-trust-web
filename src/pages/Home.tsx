@@ -155,6 +155,7 @@ export function Home() {
   const [checkIn, setCheckIn] = useState('')
   const [guests, setGuests] = useState('2')
   const [promoTrigger, setPromoTrigger] = useState(0)
+  const hid = settings.hiddenImages || {}
   const { scrollY } = useScroll()
   const heroY = useTransform(scrollY, [0, 600], [0, 180])
   const heroScale = useTransform(scrollY, [0, 600], [1, 1.12])
@@ -291,12 +292,12 @@ export function Home() {
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#fffaf1]" style={{ backgroundColor: settings.lightColor } as React.CSSProperties}>
-      <Navbar onBook={() => openBooking()} settings={settings} />
-      <VideoPopup youtubeUrl={promoVideo?.youtubeUrl || 'https://www.youtube.com/watch?v=Jqv0k3rY2QQ'} videoSrc={promoVideo?.src} poster={promoVideo?.poster} temples={temples} source={promoVideo?.popupSource || 'storage'} trigger={promoTrigger} />
+      <Navbar onBook={() => openBooking()} settings={hid.logoUrl ? { ...settings, logoUrl: '' } : settings} />
+      <VideoPopup youtubeUrl={promoVideo?.youtubeUrl || 'https://www.youtube.com/watch?v=Jqv0k3rY2QQ'} videoSrc={promoVideo?.src} poster={promoVideo?.hideImage ? undefined : promoVideo?.poster} temples={temples} source={promoVideo?.popupSource || 'storage'} trigger={promoTrigger} />
       <main>
       <section className="relative flex min-h-screen items-center overflow-hidden bg-[#2a0611] px-4 pt-24 text-white sm:px-6 lg:px-8">
         <motion.div style={{ y: heroY, scale: heroScale }} className="absolute inset-0">
-          <img
+          {!hid.heroImage && <img
             src={settings.heroImage}
             alt="Shri Sitaram Seva Trust hotel building near Ram Mandir, Ayodhya Dham"
             className="h-full w-full object-cover opacity-65"
@@ -304,7 +305,7 @@ export function Home() {
             height={1080}
             fetchPriority="high"
             decoding="async"
-          />
+          />}
           <div className="absolute inset-0 bg-gradient-to-r from-[#24020c] via-[#4b0718]/80 to-[#24020c]/40" />
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_25%,rgba(215,168,79,0.28),transparent_42%)]" />
         </motion.div>
@@ -345,7 +346,9 @@ export function Home() {
             </div>
           </motion.div>
           <motion.div initial={{ opacity: 0, x: 35 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.9, delay: 0.15 }} className="rounded-[2rem] border border-[#d7a84f]/30 bg-white/10 p-4 backdrop-blur-xl">
-            <img src={settings.heroCardImage} alt="Featured AC room at Shri Sitaram Seva Trust, Ayodhya" decoding="async" className="h-[520px] w-full rounded-[1.5rem] object-cover" />
+            {hid.heroCardImage
+              ? <div className="h-[520px] w-full rounded-[1.5rem] bg-gradient-to-br from-[#4b0718] via-[#7d1128] to-[#25030d]" />
+              : <img src={settings.heroCardImage} alt="Featured AC room at Shri Sitaram Seva Trust, Ayodhya" decoding="async" className="h-[520px] w-full rounded-[1.5rem] object-cover" />}
           </motion.div>
         </div>
       </section>
@@ -354,7 +357,9 @@ export function Home() {
       <section id="story" className="px-4 py-24 sm:px-6 lg:px-8">
         <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.9fr_1.1fr]">
           <div className="relative">
-            <img src={settings.storyImage} alt="Reception and stay area at Shri Sitaram Seva Trust, Ayodhya" loading="lazy" decoding="async" className="h-full min-h-[520px] rounded-[2rem] object-cover shadow-2xl" />
+            {hid.storyImage
+              ? <div className="h-full min-h-[520px] rounded-[2rem] bg-gradient-to-br from-[#4b0718] via-[#7d1128] to-[#25030d] shadow-2xl" />
+              : <img src={settings.storyImage} alt="Reception and stay area at Shri Sitaram Seva Trust, Ayodhya" loading="lazy" decoding="async" className="h-full min-h-[520px] rounded-[2rem] object-cover shadow-2xl" />}
             <div className="absolute -bottom-8 right-8 rounded-[2rem] bg-[#4b0718] p-6 text-white shadow-xl">
               <HeartHandshake className="mb-3 h-8 w-8 text-[#f5d891]" />
               <p className="font-serif text-2xl font-bold">Seva + Luxury</p>
