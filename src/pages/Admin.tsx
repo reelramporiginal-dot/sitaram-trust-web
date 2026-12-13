@@ -363,11 +363,26 @@ export function Admin() {
             <p className="mt-1 text-sm text-[#6b5560]">Add Room button se naya blank room card banega. Phir main image aur gallery images direct upload kar sakte hain.</p>
             <button type="button" onClick={() => setRooms([...rooms, { id: crypto.randomUUID(), name: 'New Room', tagline: 'New room category', description: 'Add room details.', price: 0, tax: 0, available: 1, capacity: '2 Guests', size: 'Room Size', floor: 'Ground Floor', bathType: 'Attached Bath', image: '/images/yatradham/property-1.jpg', gallery: [], amenities: ['AC'] }])} className="mt-3 inline-flex items-center gap-2 rounded-full bg-[#4b0718] px-4 py-2 text-sm font-bold text-white"><ImagePlus className="h-4 w-4" /> Add New Room</button>
           </div>
+          <div className="mt-4 rounded-2xl border border-[#d7a84f]/25 bg-white p-4">
+            <p className="font-bold text-[#4b0718]">Room images Show / Hide (payment control)</p>
+            <p className="mt-1 text-sm text-[#6b5560]">Hide karne par public website par room ki main image aur gallery nahi dikhegi (naam, price aur details dikhte rahenge). Neeche har room ka alag toggle bhi hai. Badlav ke baad upar <strong>Save / Publish</strong> dabayein.</p>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <button type="button" onClick={() => setRooms((items) => items.map((room) => ({ ...room, showImages: true })))} className="inline-flex items-center gap-2 rounded-full bg-[#4b0718] px-4 py-2 text-sm font-bold text-white"><Eye className="h-4 w-4" /> Sab images dikhao</button>
+              <button type="button" onClick={() => setRooms((items) => items.map((room) => ({ ...room, showImages: false })))} className="inline-flex items-center gap-2 rounded-full border border-[#7d1128]/40 px-4 py-2 text-sm font-bold text-[#7d1128]"><EyeOff className="h-4 w-4" /> Sab images chhupao</button>
+              <span className="text-xs font-semibold text-[#6b5560]">Abhi: {rooms.filter((room) => room.showImages !== false).length}/{rooms.length} rooms me images visible</span>
+            </div>
+          </div>
           <div className="mt-5 grid gap-5 lg:grid-cols-3">
             {rooms.map((room) => (
               <div key={room.id} className="rounded-[1.5rem] border border-[#d7a84f]/20 bg-[#fffaf1] p-5">
                 <button type="button" onClick={() => setRooms(rooms.filter((item) => item.id !== room.id))} className="mb-3 inline-flex items-center gap-2 rounded-full bg-[#7d1128] px-3 py-2 text-xs font-bold text-white"><Trash2 className="h-3.5 w-3.5" /> Remove Room</button>
-                <img src={room.image} alt={room.name} className="h-40 w-full rounded-2xl object-cover" />
+                <div className="relative">
+                  <img src={room.image} alt={room.name} className={`h-40 w-full rounded-2xl object-cover ${room.showImages === false ? 'opacity-30 grayscale' : ''}`} />
+                  {room.showImages === false && <span className="absolute inset-0 grid place-items-center text-xs font-black uppercase tracking-widest text-[#4b0718]">Public site par hidden</span>}
+                </div>
+                <button type="button" onClick={() => updateRoom(room.id, { showImages: room.showImages === false })} className={`mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold ${room.showImages === false ? 'bg-[#7d1128] text-white' : 'border border-[#d7a84f]/60 bg-white text-[#4b0718]'}`}>
+                  {room.showImages === false ? <><EyeOff className="h-4 w-4" /> Images hidden — dikhane ke liye dabayein</> : <><Eye className="h-4 w-4" /> Images visible — chhupane ke liye dabayein</>}
+                </button>
                 <label className="mt-4 block text-sm font-semibold text-[#4b0718]">Room Name<input value={room.name} onChange={(e) => updateRoom(room.id, { name: e.target.value })} className="admin-input mt-2" /></label>
                 <label className="mt-3 block text-sm font-semibold text-[#4b0718]">Price<input type="number" value={room.price} onChange={(e) => updateRoom(room.id, { price: Number(e.target.value) })} className="admin-input mt-2" /></label>
                 <label className="mt-3 block text-sm font-semibold text-[#4b0718]">Tax / Fees<input type="number" value={room.tax} onChange={(e) => updateRoom(room.id, { tax: Number(e.target.value) })} className="admin-input mt-2" /></label>
