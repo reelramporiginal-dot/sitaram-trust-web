@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { storage } from '../lib/storage'
 import { isSupabaseConfigured, loadSiteDataFromSupabase, saveSiteDataToSupabase, supabase, uploadPublicAsset } from '../lib/supabase'
 import { useNoIndex } from '../lib/useNoIndex'
-import type { Booking, LocalService, Review, Room, Settings, Temple, VideoItem } from '../types'
+import type { Booking, LocalService, Review, Room, SettingImageKey, Settings, Temple, VideoItem } from '../types'
 
 function Stat({ label, value, icon: Icon }: { label: string; value: string | number; icon: React.ElementType }) {
   return (
@@ -19,6 +19,14 @@ function Stat({ label, value, icon: Icon }: { label: string; value: string | num
 }
 
 type AdminTab = 'overview' | 'settings' | 'media' | 'rooms' | 'guide' | 'services' | 'bookings' | 'reviews'
+
+function HideShowButton({ hidden, onClick, className = '' }: { hidden: boolean; onClick: () => void; className?: string }) {
+  return (
+    <button type="button" onClick={onClick} className={`inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-xs font-bold ${hidden ? 'bg-[#7d1128] text-white' : 'border border-[#d7a84f]/60 bg-white text-[#4b0718]'} ${className}`}>
+      {hidden ? <><EyeOff className="h-4 w-4" /> Hidden — Show karein</> : <><Eye className="h-4 w-4" /> Visible — Hide karein</>}
+    </button>
+  )
+}
 
 export function Admin() {
   useNoIndex()
@@ -96,6 +104,7 @@ export function Admin() {
     navigate('/login')
   }
 
+  const toggleSettingImage = (key: SettingImageKey) => setSettings((value) => ({ ...value, hiddenImages: { ...(value.hiddenImages || {}), [key]: !value.hiddenImages?.[key] } }))
   const updateRoom = (id: string, patch: Partial<Room>) => setRooms((items) => items.map((room) => room.id === id ? { ...room, ...patch } : room))
   const updateVideo = (id: string, patch: Partial<VideoItem>) => setVideos((items) => items.map((video) => video.id === id ? { ...video, ...patch } : video))
   const updateTemple = (id: string, patch: Partial<Temple>) => setTemples((items) => items.map((temple) => temple.id === id ? { ...temple, ...patch } : temple))
@@ -244,9 +253,12 @@ export function Admin() {
                   <div key={key} className="mt-4 rounded-xl border border-[#d7a84f]/20 bg-white p-3">
                     <div className="flex items-center justify-between gap-3">
                       <p className="font-bold text-[#4b0718]">{label}</p>
-                      <button type="button" onClick={() => clearSettingImage(key)} className="inline-flex items-center gap-1 rounded-full border border-[#7d1128]/25 px-3 py-1 text-xs font-bold text-[#7d1128]"><Trash2 className="h-3 w-3" /> Remove</button>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <HideShowButton hidden={!!settings.hiddenImages?.[key]} onClick={() => toggleSettingImage(key)} />
+                        <button type="button" onClick={() => clearSettingImage(key)} className="inline-flex items-center gap-1 rounded-full border border-[#7d1128]/25 px-3 py-1 text-xs font-bold text-[#7d1128]"><Trash2 className="h-3 w-3" /> Remove</button>
+                      </div>
                     </div>
-                    {settings[key] && <img src={settings[key]} alt={label} className="mt-2 h-28 w-full rounded-xl object-cover" />}
+                    {settings[key] && <img src={settings[key]} alt={label} className={`mt-2 h-28 w-full rounded-xl object-cover ${settings.hiddenImages?.[key] ? 'opacity-30 grayscale' : ''}`} />}
                     <label className="mt-2 block text-sm font-semibold text-[#4b0718]">Direct Upload {label}
                       <input type="file" accept="image/*" onChange={(e) => uploadAndSet(e.target.files?.[0], (url) => setSettings((value) => ({ ...value, [key]: url })), folder)} className="mt-2 block w-full text-sm" />
                     </label>
@@ -281,7 +293,8 @@ export function Admin() {
                     <p className="font-bold text-[#4b0718]">Video Item</p>
                     <button type="button" onClick={() => removeVideo(video.id)} className="inline-flex items-center gap-2 rounded-full bg-[#7d1128] px-3 py-2 text-xs font-bold text-white"><Trash2 className="h-3.5 w-3.5" /> Remove Video</button>
                   </div>
-                  {video.poster && <img src={video.poster} alt={video.title} className="mb-3 h-36 w-full rounded-2xl object-cover" />}
+                  {video.poster && <img src={video.poster} alt={video.title} className={`mb-3 h-36 w-full rounded-2xl object-cover ${video.hideImage ? 'opacity-30 grayscale' : ''}`} />}
+                  <HideShowButton hidden={!!video.hideImage} onClick={() => updateVideo(video.id, { hideImage: !video.hideImage })} className="mb-3 w-full" />
                   <input value={video.title} onChange={(e) => updateVideo(video.id, { title: e.target.value })} className="admin-input" />
                   <textarea value={video.description} onChange={(e) => updateVideo(video.id, { description: e.target.value })} className="admin-input mt-3 min-h-20" />
                   <input value={video.src} onChange={(e) => updateVideo(video.id, { src: e.target.value })} className="admin-input mt-3" placeholder="Video URL/path" />
@@ -320,7 +333,8 @@ export function Admin() {
             {temples.map((temple) => (
               <div key={temple.id} className="rounded-[1.5rem] border border-[#d7a84f]/20 bg-[#fffaf1] p-5">
                 <button type="button" onClick={() => setTemples(temples.filter((item) => item.id !== temple.id))} className="mb-3 inline-flex items-center gap-2 rounded-full bg-[#7d1128] px-3 py-2 text-xs font-bold text-white"><Trash2 className="h-3.5 w-3.5" /> Remove</button>
-                <img src={temple.image} alt={temple.name} className="h-40 w-full rounded-2xl object-cover" />
+                <img src={temple.image} alt={temple.name} className={`h-40 w-full rounded-2xl object-cover ${temple.hideImage ? 'opacity-30 grayscale' : ''}`} />
+                <HideShowButton hidden={!!temple.hideImage} onClick={() => updateTemple(temple.id, { hideImage: !temple.hideImage })} className="mt-3 w-full" />
                 <label className="mt-4 block text-sm font-semibold text-[#4b0718]">Temple Name<input value={temple.name} onChange={(e) => updateTemple(temple.id, { name: e.target.value })} className="admin-input mt-2" /></label>
                 <label className="mt-3 block text-sm font-semibold text-[#4b0718]">Distance<input value={temple.distance} onChange={(e) => updateTemple(temple.id, { distance: e.target.value })} className="admin-input mt-2" /></label>
                 <label className="mt-3 block text-sm font-semibold text-[#4b0718]">Image URL<input value={temple.image} onChange={(e) => updateTemple(temple.id, { image: e.target.value })} className="admin-input mt-2" /></label>
@@ -341,7 +355,8 @@ export function Admin() {
             {services.map((service) => (
               <div key={service.id} className="rounded-[1.5rem] border border-[#d7a84f]/20 bg-[#fffaf1] p-5">
                 <button type="button" onClick={() => setServices(services.filter((item) => item.id !== service.id))} className="mb-3 inline-flex items-center gap-2 rounded-full bg-[#7d1128] px-3 py-2 text-xs font-bold text-white"><Trash2 className="h-3.5 w-3.5" /> Remove</button>
-                <img src={service.image} alt={service.title} className="h-40 w-full rounded-2xl object-cover" />
+                <img src={service.image} alt={service.title} className={`h-40 w-full rounded-2xl object-cover ${service.hideImage ? 'opacity-30 grayscale' : ''}`} />
+                <HideShowButton hidden={!!service.hideImage} onClick={() => updateService(service.id, { hideImage: !service.hideImage })} className="mt-3 w-full" />
                 <label className="mt-4 block text-sm font-semibold text-[#4b0718]">Title<input value={service.title} onChange={(e) => updateService(service.id, { title: e.target.value })} className="admin-input mt-2" /></label>
                 <label className="mt-3 block text-sm font-semibold text-[#4b0718]">Subtitle<input value={service.subtitle} onChange={(e) => updateService(service.id, { subtitle: e.target.value })} className="admin-input mt-2" /></label>
                 <label className="mt-3 block text-sm font-semibold text-[#4b0718]">Image URL<input value={service.image} onChange={(e) => updateService(service.id, { image: e.target.value })} className="admin-input mt-2" /></label>
@@ -380,9 +395,7 @@ export function Admin() {
                   <img src={room.image} alt={room.name} className={`h-40 w-full rounded-2xl object-cover ${room.showImages === false ? 'opacity-30 grayscale' : ''}`} />
                   {room.showImages === false && <span className="absolute inset-0 grid place-items-center text-xs font-black uppercase tracking-widest text-[#4b0718]">Public site par hidden</span>}
                 </div>
-                <button type="button" onClick={() => updateRoom(room.id, { showImages: room.showImages === false })} className={`mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold ${room.showImages === false ? 'bg-[#7d1128] text-white' : 'border border-[#d7a84f]/60 bg-white text-[#4b0718]'}`}>
-                  {room.showImages === false ? <><EyeOff className="h-4 w-4" /> Images hidden — dikhane ke liye dabayein</> : <><Eye className="h-4 w-4" /> Images visible — chhupane ke liye dabayein</>}
-                </button>
+                <HideShowButton hidden={room.showImages === false} onClick={() => updateRoom(room.id, { showImages: room.showImages === false })} className="mt-3 w-full" />
                 <label className="mt-4 block text-sm font-semibold text-[#4b0718]">Room Name<input value={room.name} onChange={(e) => updateRoom(room.id, { name: e.target.value })} className="admin-input mt-2" /></label>
                 <label className="mt-3 block text-sm font-semibold text-[#4b0718]">Price<input type="number" value={room.price} onChange={(e) => updateRoom(room.id, { price: Number(e.target.value) })} className="admin-input mt-2" /></label>
                 <label className="mt-3 block text-sm font-semibold text-[#4b0718]">Tax / Fees<input type="number" value={room.tax} onChange={(e) => updateRoom(room.id, { tax: Number(e.target.value) })} className="admin-input mt-2" /></label>
