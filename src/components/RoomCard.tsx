@@ -4,12 +4,13 @@ import { isTestModeOnly, onlinePaymentsEnabled } from '../lib/hotel'
 
 export function RoomCard({ room, onPay, onBook, whatsapp, phone }: { room: Room; onPay: (room: Room) => void; onBook: (roomName: string) => void; whatsapp: string; phone: string }) {
   const soldOut = room.available <= 0
+  const showImages = room.showImages !== false
   const payOn = onlinePaymentsEnabled()
   const wa = `https://wa.me/91${whatsapp.replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(`Namaste, mujhe ${room.name} ke baare me jaankari chahiye.`)}`
   return (
     <article className="group overflow-hidden rounded-[2rem] border border-[#d7a84f]/20 bg-white shadow-xl shadow-[#4b0718]/10">
-      <div className="relative h-72 overflow-hidden">
-        <img src={room.image} alt={`${room.name} at Shri Sitaram Seva Trust, Ayodhya`} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-110" />
+      <div className={`relative overflow-hidden ${showImages ? 'h-72' : 'h-52 bg-gradient-to-br from-[#4b0718] via-[#7d1128] to-[#25030d]'}`}>
+        {showImages && <img src={room.image} alt={`${room.name} at Shri Sitaram Seva Trust, Ayodhya`} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-110" />}
         <div className="absolute inset-0 bg-gradient-to-t from-[#25030d]/85 to-transparent" />
         <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between gap-4">
           <div>
@@ -36,11 +37,11 @@ export function RoomCard({ room, onPay, onBook, whatsapp, phone }: { room: Room;
             <span key={item} className="rounded-full border border-[#d7a84f]/25 px-3 py-1 text-xs font-semibold text-[#4b0718]">{item}</span>
           ))}
         </div>
-        <div className="mt-6 grid grid-cols-3 gap-2">
+        {showImages && room.gallery.length > 0 && <div className="mt-6 grid grid-cols-3 gap-2">
           {room.gallery.map((image) => (
             <img key={image} src={image} alt={`${room.name} interior view, Shri Sitaram Seva Trust Ayodhya`} loading="lazy" decoding="async" className="h-20 rounded-2xl object-cover" />
           ))}
-        </div>
+        </div>}
         <div className="mt-6 grid gap-2 sm:grid-cols-[1.6fr_1fr]">
           <button
             type="button"
