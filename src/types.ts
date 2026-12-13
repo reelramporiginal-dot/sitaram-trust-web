@@ -9,6 +9,8 @@ export type Room = {
   size: string
   image: string
   gallery: string[]
+  /** false = room images public site par hidden (default: shown) */
+  showImages?: boolean
   amenities: string[]
   tax: number
   floor: string
@@ -17,6 +19,7 @@ export type Room = {
 
 export type VideoItem = {
   id: string
+  hideImage?: boolean
   title: string
   description: string
   src: string
@@ -29,6 +32,7 @@ export type VideoItem = {
 
 export type Temple = {
   id: string
+  hideImage?: boolean
   name: string
   distance: string
   image: string
@@ -37,6 +41,7 @@ export type Temple = {
 
 export type LocalService = {
   id: string
+  hideImage?: boolean
   title: string
   subtitle: string
   description: string
@@ -45,7 +50,11 @@ export type LocalService = {
   cta: string
 }
 
+export type SettingImageKey = 'logoUrl' | 'heroImage' | 'heroCardImage' | 'storyImage' | 'paymentQr' | 'appInstallQr' | 'checkinQr' | 'roomServiceQr'
+
 export type Settings = {
+  /** true = image public site par hidden */
+  hiddenImages?: Partial<Record<SettingImageKey, boolean>>
   trustName: string
   location: string
   phone: string
